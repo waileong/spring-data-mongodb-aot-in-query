@@ -1,0 +1,10 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+
+        // Spring Snapshot repository
+        maven { url "https://repo.spring.io/snapshot" }
+    }
+}
+rootProject.name = 'spring-data-mongodb-aot-in-query'

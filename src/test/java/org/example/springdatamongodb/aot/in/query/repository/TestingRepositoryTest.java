@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.util.List;
+import java.util.Collection;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,33 +28,56 @@ class TestingRepositoryTest {
     }
 
     @Test
-    void testFindByTestSetContains() {
+    void testFindByTestSetContainsSet() {
         this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
 
-        List<Testing> a = testingRepository.findByTestSetContains("A");
-        assertThat(a).hasSize(1);
+        assertThat(testingRepository.findByTestSetContains(Set.of("A")))
+                .hasSize(1);
     }
+
+    @Test
+    void testFindByTestSetContainsString() {
+        this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
+
+        // This is valid in non-AOT mode.
+        assertThat(testingRepository.findByTestSetContains("A"))
+                .hasSize(1);
+    }
+
+    @Test
+    void testFindByTestSetInSet() {
+        this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
+
+        assertThat(testingRepository.findByTestSetIn(Set.of("A")))
+                .hasSize(1);
+
+    }
+
+    @Test
+    void testFindByTestSetInString() {
+        this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
+
+        // This is valid in non-AOT mode.
+        assertThat(testingRepository.findByTestSetIn("A"))
+                .hasSize(1);
+    }
+
 
     @Test
     void testCountByTestSetContains() {
         this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
 
+        // This is valid in non-AOT mode.
         long count = testingRepository.countByTestSetContains("A");
         assertThat(count).isEqualTo(1);
     }
 
-    @Test
-    void testFindByTestSetIn() {
-        this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
-
-        List<Testing> a = testingRepository.findByTestSetIn("A");
-        assertThat(a).hasSize(1);
-    }
 
     @Test
     void testCountByTestSetIn() {
         this.testingRepository.save(new Testing(Set.of("A", "B", "C")));
 
+        // This is valid in non-AOT mode.
         long count = testingRepository.countByTestSetIn("A");
         assertThat(count).isEqualTo(1);
     }

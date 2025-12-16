@@ -1,0 +1,58 @@
+= Spring Data MongoDB AOT bug: `...In(String)` generates invalid `$in`
+:toc:
+
+This project shows a small behavior change in Spring Boot 4 / Spring Data MongoDB 5 when using AOT repository generation.
+
+== What works (non-AOT)
+
+In non-AOT mode, Spring Data accepts a *single value* for an `...In(...)` derived query method, even though `in` normally expects a collection.
+
+So a method like “find by X in (String value)” behaves like the value is treated as a one-element list.
+
+== What breaks (AOT)
+
+With AOT-generated repositories, the generated query does **not** wrap the single value into an array.
+
+MongoDB then rejects the query with:
+
+[source,text]
+----
+$in needs an array
+----
+
+== Expected vs actual query
+
+Expected (single value treated like a list):
+
+[source,json]
+----
+{ "testSet": { "$in": ["A"] } }
+----
+
+Actual in AOT mode:
+
+[source,json]
+----
+{ "testSet": { "$in": "A" } }
+----
+
+== How to reproduce
+
+Requirements:
+
+* JDK 25
+* MongoDB running at `mongodb://localhost:27017`
+
+Run tests:
+
+[source,bash]
+----
+./gradlew clean nativeTest -i
+----
+
+You should see that the “collection parameter” `...In(Set/Collection)` case works, while the “single String parameter” `...In(String)` case fails in AOT with `$in needs an array`.
+
+== Reference
+
+Spring Data MongoDB AOT docs:
+https://docs.spring.io/spring-data/mongodb/reference/mongodb/aot.html
